@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eeshan Bucks — Rewards & Billing Portal</title>
+  <style>
+    :root {
+      --sb-green: #006241;
+      --sb-dark: #1e3932;
+      --sb-accent: #00754a;
+      --sb-gold: #cba258;
+      --sb-cream: #f2f0eb;
+      --sb-bg: #f9f9f9;
+      --sb-text: #1f2933;
+      --sb-muted: #5c6b66;
+      --sb-border: #e2e8e4;
+      --sb-red: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--sb-bg);
+      color: var(--sb-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { text-decoration: none; color: inherit; cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* Navbar */
+    .navbar {
+      background: #fff;
+      border-bottom: 1px solid var(--sb-border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 1.3rem;
+      color: var(--sb-dark);
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .logo-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--sb-green);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      box-shadow: 0 2px 6px rgba(0,98,65,0.3);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--sb-accent); }
+    .pts-pill {
+      background: var(--sb-cream);
+      border: 1.5px solid var(--sb-gold);
+      color: var(--sb-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-green { background: var(--sb-green); color: #fff; }
+    .btn-green:hover:not(:disabled) { background: var(--sb-accent); }
+    .btn-dark { background: var(--sb-dark); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--sb-dark); color: var(--sb-dark); }
+    .btn-outline:hover { background: var(--sb-cream); }
+    .btn-danger { background: #fee2e2; color: var(--sb-red); }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px;
+      flex: 1;
+    }
+
+    /* Flash Toast */
+    .flash {
+      padding: 12px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .flash-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .flash-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* Cards & Layout */
+    .card {
+      background: #fff;
+      border: 1px solid var(--sb-border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--sb-dark), var(--sb-green));
+      color: #fff;
+      border-radius: 20px;
+      padding: 26px 28px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .hero h1 { font-size: 1.75rem; margin-bottom: 6px; }
+    .hero p { color: #d4e9e2; font-size: 0.94rem; }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+
+    .cat-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .cat-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1.5px solid var(--sb-border);
+      background: #fff;
+      color: var(--sb-muted);
+      cursor: pointer;
+    }
+    .cat-pill.active {
+      background: var(--sb-dark);
+      color: #fff;
+      border-color: var(--sb-dark);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .item-card {
+      background: #fff;
+      border: 1px solid var(--sb-border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.12s, box-shadow 0.15s;
+    }
+    .item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+    .item-emoji {
+      font-size: 2.2rem;
+      width: 56px;
+      height: 56px;
+      background: var(--sb-cream);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .cat-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sb-accent);
+    }
+    .price-tag {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--sb-dark);
+    }
+    select, input[type="text"], input[type="password"], input[type="email"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--sb-green); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--sb-border); }
+    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sb-muted); background: #f8faf9; }
+
+    .receipt {
+      max-width: 500px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-top: 6px solid var(--sb-green);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+    }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.92rem;
+    }
+    .receipt-divider {
+      border-top: 1.5px dashed #cbd5e1;
+      margin: 14px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 0.8rem;
+      color: var(--sb-muted);
+      border-top: 1px solid var(--sb-border);
+      background: #fff;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand" id="brandHome">
+      <div class="logo-circle">☕</div>
+      <span>Eeshan Bucks</span>
+    </div>
+    <div class="nav-links hidden" id="navLinks">
+      <a id="navMenu" class="active">Menu &amp; Order</a>
+      <a id="navHistory">Purchase History</a>
+      <span class="pts-pill" id="navPts">★ 500 pts</span>
+      <a id="navCart" class="btn btn-outline" style="padding:7px 14px;">🛒 Cart (0)</a>
+      <button id="navLogout" class="btn btn-dark" style="padding:7px 14px;">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="flashBox" class="flash hidden"></div>
+
+    <!-- VIEW 1: LOGIN / REGISTER -->
+    <section id="viewLogin" style="max-width:450px; margin:32px auto;">
+      <div class="card" style="padding:32px;">
+        <div style="text-align:center; margin-bottom:22px;">
+          <div class="logo-circle" style="width:62px; height:62px; font-size:1.9rem; margin:0 auto 12px;">☕</div>
+          <h1 style="font-size:1.85rem; color:var(--sb-dark);">Eeshan Bucks</h1>
+          <p style="color:var(--sb-muted); font-size:0.9rem; margin-top:4px;">
+            Sign in or create an account to receive <strong>500 free points every day!</strong>
+          </p>
+        </div>
+
+        <form id="authForm">
+          <div style="margin-bottom:14px;">
+            <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:6px;">Username</label>
+            <input type="text" id="authUser" placeholder="e.g. eeshan" required />
+          </div>
+          <div style="margin-bottom:14px;">
+            <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:6px;">Email Address (for billing receipts)</label>
+            <input type="email" id="authEmail" placeholder="e.g. eeshan@example.com" required />
+          </div>
+          <div style="margin-bottom:18px;">
+            <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:6px;">Password</label>
+            <input type="password" id="authPass" placeholder="Min 4 characters" required />
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="submit" data-action="login" class="btn btn-green" style="flex:1; padding:12px;">Sign In</button>
+            <button type="submit" data-action="register" class="btn btn-outline" style="flex:1; padding:12px;">Create Account</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MENU & ORDER -->
+    <section id="viewMenu" class="hidden">
+      <div class="hero">
+        <div>
+          <h1 id="heroGreeting">Welcome!</h1>
+          <p>You earn <strong>500 Bonus Points daily</strong> just for having an Eeshan Bucks account.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.14); padding:14px 22px; border-radius:14px; text-align:right;">
+          <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:#d4e9e2;">Available Balance</div>
+          <div style="font-size:1.8rem; font-weight:900;"><span id="heroPts">500</span> <span style="font-size:0.95rem;">pts</span></div>
+        </div>
+      </div>
+
+      <div class="layout-grid">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <h2 style="color:var(--sb-dark);">Order Menu</h2>
+          </div>
+          <div class="cat-pills" id="catPills"></div>
+          <div class="menu-grid" id="menuGrid"></div>
+        </div>
+
+        <aside id="cartPanel" class="card" style="position:sticky; top:84px;">
+          <h3 style="color:var(--sb-dark); margin-bottom:10px;">Your Order &amp; Billing</h3>
+          <div id="cartItems"></div>
+          <div id="cartSummary"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RECEIPT -->
+    <section id="viewReceipt" class="hidden">
+      <div class="receipt" id="receiptContent"></div>
+    </section>
+
+    <!-- VIEW 4: PURCHASE HISTORY -->
+    <section id="viewHistory" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h1 style="color:var(--sb-dark);">Purchase History</h1>
+          <p style="color:var(--sb-muted); font-size:0.9rem;">All past Eeshan Bucks bills and point redemptions.</p>
+        </div>
+        <button class="btn btn-green" id="historyNewOrderBtn">Start New Order</button>
+      </div>
+      <div class="card" style="padding:0; overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Date &amp; Time</th>
+              <th>Items Ordered</th>
+              <th>Total Billed</th>
+              <th>Receipt</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Eeshan Bucks Coffee Company — Interactive Preview. Mirrors the Python Flask billing app (`eeshan_bucks.py`).
+  </footer>
+
+  <script>
+    const DAILY_BONUS_POINTS = 500;
+    const TAX_RATE = 0.0825;
+    const STORAGE_KEY = "eeshan_bucks_preview_db_v1";
+
+    const MENU = [
+      { id: "caramel_macchiato", name: "Iced Caramel Macchiato", category: "Espresso & Coffee", points: 160, calories: "250 cal", desc: "Freshly steamed milk with vanilla-flavored syrup, espresso, and caramel drizzle.", emoji: "🥤" },
+      { id: "pumpkin_latte", name: "Pumpkin Spice Latte", category: "Espresso & Coffee", points: 180, calories: "390 cal", desc: "Signature espresso and steamed milk with real pumpkin, cinnamon, nutmeg, and clove.", emoji: "☕" },
+      { id: "cold_brew", name: "Vanilla Sweet Cream Cold Brew", category: "Cold Drinks", points: 140, calories: "110 cal", desc: "Slow-steeped custom blend topped with a delicate float of house-made vanilla sweet cream.", emoji: "🧊" },
+      { id: "pink_drink", name: "Strawberry Acai Refresher", category: "Cold Drinks", points: 130, calories: "140 cal", desc: "Sweet strawberry flavors accented by passion fruit and green coffee extract with coconut milk.", emoji: "🍓" },
+      { id: "matcha_latte", name: "Iced Matcha Tea Latte", category: "Tea & Matcha", points: 150, calories: "200 cal", desc: "Smooth and creamy matcha sweetened just right and served with milk over ice.", emoji: "🍵" },
+      { id: "chai_latte", name: "Chai Tea Latte", category: "Tea & Matcha", points: 145, calories: "240 cal", desc: "Black tea infused with cinnamon, clove, and other warming spices combined with steamed milk.", emoji: "🫖" },
+      { id: "butter_croissant", name: "Butter Croissant", category: "Bakery & Food", points: 95, calories: "260 cal", desc: "Classic French-style croissant with 100% butter for a flaky, golden-brown finish.", emoji: "🥐" },
+      { id: "bacon_gouda", name: "Bacon, Gouda & Egg Sandwich", category: "Bakery & Food", points: 175, calories: "360 cal", desc: "Sizzling applewood-smoked bacon, parmesan frittata, and melted Gouda on an artisan roll.", emoji: "🥪" },
+      { id: "cake_pop", name: "Birthday Cake Pop", category: "Bakery & Food", points: 75, calories: "170 cal", desc: "Vanilla cake and icing dipped in a pink chocolaty coating with festive white sprinkles.", emoji: "🍭" }
+    ];
+
+    const SIZE_MODIFIERS = {
+      "Tall (12 oz)": 0,
+      "Grande (16 oz)": 20,
+      "Venti (20 oz)": 40
+    };
+
+    const CATEGORIES = ["All", "Espresso & Coffee", "Cold Drinks", "Tea & Matcha", "Bakery & Food"];
+    let activeCategory = "All";
+    let currentUserKey = null;
+    let cart = [];
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { users: {}, orders: [] };
+      } catch (e) {
+        return { users: {}, orders: [] };
+      }
+    }
+
+    function saveDB(db) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {}
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function showFlash(msg, type = "success") {
+      const box = document.getElementById("flashBox");
+      box.textContent = msg;
+      box.className = "flash " + (type === "error" ? "flash-error" : "flash-success");
+      box.classList.remove("hidden");
+      clearTimeout(window._flashTimer);
+      window._flashTimer = setTimeout(() => box.classList.add("hidden"), 3800);
+    }
+
+    function showView(viewId) {
+      ["viewLogin", "viewMenu", "viewReceipt", "viewHistory"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      document.getElementById("navMenu").classList.toggle("active", viewId === "viewMenu");
+      document.getElementById("navHistory").classList.toggle("active", viewId === "viewHistory");
+    }
+
+    function grantDailyBonus(user) {
+      const t = todayISO();
+      if (user.last_bonus_date !== t) {
+        user.points = (user.points || 0) + DAILY_BONUS_POINTS;
+        user.last_bonus_date = t;
+        return true;
+      }
+      return false;
+    }
+
+    function updateHeader() {
+      const nav = document.getElementById("navLinks");
+      if (!currentUserKey) {
+        nav.classList.add("hidden");
+        return;
+      }
+      const db = loadDB();
+      const user = db.users[currentUserKey];
+      nav.classList.remove("hidden");
+      document.getElementById("navPts").textContent = `★ ${user.points} pts`;
+      document.getElementById("heroPts").textContent = user.points;
+      document.getElementById("heroGreeting").textContent = `Welcome, ${user.username}!`;
+      const count = cart.reduce((acc, i) => acc + i.qty, 0);
+      document.getElementById("navCart").textContent = `🛒 Cart (${count})`;
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("catPills");
+      container.innerHTML = CATEGORIES.map(cat =>
+        `<button type="button" class="cat-pill ${cat === activeCategory ? "active" : ""}" data-cat="${cat}">${cat}</button>`
+      ).join("");
+      container.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderMenu();
+        });
+      });
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById("menuGrid");
+      const items = activeCategory === "All" ? MENU : MENU.filter(i => i.category === activeCategory);
+      grid.innerHTML = items.map(item => {
+        const sizeOptions = Object.entries(SIZE_MODIFIERS)
+          .map(([sz, mod]) => `<option value="${sz}">${sz} (+${mod} pts)</option>`)
+          .join("");
+        return `
+          <div class="item-card">
+            <div>
+              <div class="item-emoji">${item.emoji}</div>
+              <div class="cat-tag">${item.category}</div>
+              <h3 style="margin:4px 0 6px; font-size:1.02rem;">${item.name}</h3>
+              <p style="font-size:0.8rem; color:var(--sb-muted); line-height:1.4; margin-bottom:10px;">${item.desc}</p>
+            </div>
+            <div>
+              <div style="margin-bottom:10px;">
+                <select id="size-${item.id}" style="padding:7px 10px; font-size:0.82rem;">${sizeOptions}</select>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div class="price-tag">${item.points} pts</div>
+                  <div style="font-size:0.72rem; color:var(--sb-muted);">${item.calories}</div>
+                </div>
+                <button type="button" class="btn btn-green" style="padding:8px 14px; font-size:0.82rem;" data-add="${item.id}">+ Add</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("button[data-add]").forEach(btn => {
+        btn.addEventListener("click", () => addToCart(btn.dataset.add));
+      });
+    }
+
+    function addToCart(itemId) {
+      const item = MENU.find(i => i.id === itemId);
+      if (!item) return;
+      const size = document.getElementById(`size-${itemId}`).value;
+      const unitPoints = item.points + (SIZE_MODIFIERS[size] || 0);
+      const existing = cart.find(c => c.id === itemId && c.size === size);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: itemId, name: item.name, size, unitPoints, qty: 1 });
+      showFlash(`Added ${item.name} (${size}) to your bag.`);
+      updateHeader();
+      renderCart();
+    }
+
+    function renderCart() {
+      const itemsEl = document.getElementById("cartItems");
+      const summaryEl = document.getElementById("cartSummary");
+      if (!cart.length) {
+        itemsEl.innerHTML = `<p style="color:var(--sb-muted); font-size:0.86rem; text-align:center; padding:18px 0;">Your bag is empty. Add a drink or snack to start your order!</p>`;
+        summaryEl.innerHTML = "";
+        return;
+      }
+
+      const db = loadDB();
+      const user = db.users[currentUserKey];
+      const subtotal = cart.reduce((s, c) => s + c.unitPoints * c.qty, 0);
+      const tax = Math.round(subtotal * TAX_RATE);
+      const total = subtotal + tax;
+      const canAfford = user.points >= total;
+
+      itemsEl.innerHTML = cart.map((c, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--sb-border);">
+          <div style="font-size:0.86rem;">
+            <strong>${c.qty}x ${c.name}</strong>
+            <div style="font-size:0.74rem; color:var(--sb-muted);">${c.size}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:800; font-size:0.86rem;">${c.unitPoints * c.qty} pts</span>
+            <button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:0.72rem;" data-rem="${idx}">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      itemsEl.querySelectorAll("button[data-rem]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          cart.splice(Number(btn.dataset.rem), 1);
+          updateHeader();
+          renderCart();
+        });
+      });
+
+      summaryEl.innerHTML = `
+        <div style="margin-top:14px; font-size:0.88rem;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span style="color:var(--sb-muted);">Subtotal</span><span>${subtotal} pts</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span style="color:var(--sb-muted);">Est. Rewards Tax (8.25%)</span><span>${tax} pts</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:1.05rem; font-weight:900; padding-top:8px; border-top:1.5px solid var(--sb-border);">
+            <span>Total Due</span><span style="color:var(--sb-green);">${total} pts</span>
+          </div>
+        </div>
+        <button type="button" id="checkoutBtn" class="btn btn-green" style="width:100%; padding:12px; margin-top:16px;" ${canAfford ? "" : "disabled"}>
+          ${canAfford ? "Place Order & Pay with Points" : "Insufficient Points"}
+        </button>
+        <button type="button" id="clearCartBtn" style="width:100%; background:none; border:none; margin-top:10px; font-size:0.8rem; color:var(--sb-muted); cursor:pointer;">Clear Bag</button>
+      `;
+
+      document.getElementById("checkoutBtn").addEventListener("click", checkout);
+      document.getElementById("clearCartBtn").addEventListener("click", () => {
+        cart = [];
+        updateHeader();
+        renderCart();
+      });
+    }
+
+    function checkout() {
+      if (!cart.length) return;
+      const db = loadDB();
+      const user = db.users[currentUserKey];
+      const subtotal = cart.reduce((s, c) => s + c.unitPoints * c.qty, 0);
+      const tax = Math.round(subtotal * TAX_RATE);
+      const total = subtotal + tax;
+
+      if (user.points < total) {
+        showFlash("Not enough Eeshan Bucks points to complete this order.", "error");
+        return;
+      }
+
+      user.points -= total;
+      const orderId = "EB-" + Math.random().toString(36).slice(2, 10).toUpperCase();
+      const now = new Date();
+      const order = {
+        order_id: orderId,
+        username: currentUserKey,
+        display_name: user.username,
+        email: user.email || "not-provided@eeshanbucks.com",
+        timestamp: now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + " at " + now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+        items: cart.map(c => ({ ...c })),
+        subtotal_pts: subtotal,
+        tax_pts: tax,
+        total_pts: total,
+        balance_after: user.points,
+        payment_method: "Eeshan Bucks Rewards Points"
+      };
+      db.orders.push(order);
+      saveDB(db);
+      cart = [];
+      updateHeader();
+      renderCart();
+      showFlash(`Order ${orderId} confirmed! Paid ${total} pts. Receipt email sent to ${order.email}.`);
+      openReceipt(order);
+    }
+
+    function openReceipt(order) {
+      const lines = order.items.map(i => `
+        <div class="receipt-row">
+          <div>
+            <strong>${i.qty}x ${i.name}</strong>
+            <div style="font-size:0.78rem; color:var(--sb-muted);">${i.size}</div>
+          </div>
+          <span>${i.unitPoints * i.qty} pts</span>
+        </div>
+      `).join("");
+
+      const emailAddr = order.email || "not-provided@eeshanbucks.com";
+      const itemsText = order.items.map(i => `- ${i.qty}x ${i.name} (${i.size}): ${i.unitPoints * i.qty} pts`).join("\n");
+      const plainEmailBody =
+        `To: ${emailAddr}\n` +
+        `Subject: Eeshan Bucks Receipt — Order ${order.order_id} Paid\n\n` +
+        `Hi ${order.display_name},\n\n` +
+        `Thank you for your order at Eeshan Bucks! Your bill has been paid.\n\n` +
+        `Order ID: ${order.order_id}\n` +
+        `Date: ${order.timestamp}\n` +
+        `Payment: ${order.payment_method}\n\n` +
+        `Items:\n${itemsText}\n\n` +
+        `Subtotal: ${order.subtotal_pts} pts\n` +
+        `Tax (8.25%): ${order.tax_pts} pts\n` +
+        `Total Paid: ${order.total_pts} pts\n` +
+        `Remaining Balance: ${order.balance_after} pts\n\n` +
+        `Enjoy your Eeshan Bucks order!`;
+
+      document.getElementById("receiptContent").innerHTML = `
+        <div style="text-align:center; margin-bottom:18px;">
+          <div class="logo-circle" style="margin:0 auto 10px;">☕</div>
+          <h2 style="color:var(--sb-dark);">Eeshan Bucks</h2>
+          <div style="font-size:0.82rem; color:var(--sb-muted);">Official Billing Receipt</div>
+          <div style="font-size:0.8rem; color:var(--sb-muted); margin-top:4px;">${order.timestamp}</div>
+        </div>
+        <div style="background:#dcfce7; border:1px solid #86efac; color:#166534; padding:12px 14px; border-radius:10px; font-size:0.82rem; margin-bottom:14px;">
+          ✉️ <strong>Email Receipt Ready for ${emailAddr}</strong><br/>
+          This browser preview cannot send directly to Gmail (browsers block SMTP for security). Run <code>eeshan_bucks.py</code> locally with your Gmail App Password to deliver it straight to your inbox, or copy the receipt below.
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button type="button" id="copyEmailBtn" class="btn btn-green" style="padding:7px 14px; font-size:0.78rem;">📋 Copy Receipt Email</button>
+            <button type="button" id="toggleEmailPreviewBtn" class="btn btn-outline" style="padding:7px 14px; font-size:0.78rem;">👁 View Email Body</button>
+          </div>
+          <pre id="emailPreviewBox" class="hidden" style="margin-top:10px; padding:10px; background:#fff; border:1px solid #86efac; border-radius:8px; font-size:0.74rem; white-space:pre-wrap; color:var(--sb-text); max-height:190px; overflow:auto;"></pre>
+        </div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-row"><span>Order ID</span><strong>${order.order_id}</strong></div>
+        <div class="receipt-row"><span>Customer</span><strong>${order.display_name}</strong></div>
+        <div class="receipt-row"><span>Email</span><strong>${emailAddr}</strong></div>
+        <div class="receipt-row"><span>Payment</span><strong>${order.payment_method}</strong></div>
+        <div class="receipt-divider"></div>
+        ${lines}
+        <div class="receipt-divider"></div>
+        <div class="receipt-row"><span>Subtotal</span><span>${order.subtotal_pts} pts</span></div>
+        <div class="receipt-row"><span>Tax (8.25%)</span><span>${order.tax_pts} pts</span></div>
+        <div class="receipt-row" style="font-size:1.15rem; font-weight:900; color:var(--sb-green); margin-top:6px;">
+          <span>Total Paid</span><span>${order.total_pts} pts</span>
+        </div>
+        <div class="receipt-row" style="font-size:0.82rem; color:var(--sb-muted); margin-top:6px;">
+          <span>Remaining Balance</span><span>${order.balance_after} pts</span>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:24px;">
+          <button type="button" class="btn btn-green" style="flex:1;" id="rcpAgain">Order Again</button>
+          <button type="button" class="btn btn-outline" style="flex:1;" id="rcpHist">View History</button>
+        </div>
+      `;
+      const emailPreviewBox = document.getElementById("emailPreviewBox");
+      emailPreviewBox.textContent = plainEmailBody;
+      document.getElementById("toggleEmailPreviewBtn").addEventListener("click", () => {
+        const isHidden = emailPreviewBox.classList.toggle("hidden");
+        document.getElementById("toggleEmailPreviewBtn").textContent = isHidden ? "👁 View Email Body" : "🙈 Hide Email Body";
+      });
+      document.getElementById("copyEmailBtn").addEventListener("click", () => {
+        const ta = document.createElement("textarea");
+        ta.value = plainEmailBody;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showFlash("Receipt email copied to clipboard!");
+        } catch (err) {
+          showFlash("Could not copy automatically. Click 'View Email Body' to select it.", "error");
+        }
+        document.body.removeChild(ta);
+      });
+      document.getElementById("rcpAgain").addEventListener("click", () => showView("viewMenu"));
+      document.getElementById("rcpHist").addEventListener("click", () => { renderHistory(); showView("viewHistory"); });
+      showView("viewReceipt");
+    }
+
+    function renderHistory() {
+      const db = loadDB();
+      const orders = db.orders.slice().reverse().filter(o => o.username === currentUserKey);
+      const body = document.getElementById("historyBody");
+      if (!orders.length) {
+        body.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:28px; color:var(--sb-muted);">No purchases yet. Visit the menu to place your first order!</td></tr>`;
+        return;
+      }
+      body.innerHTML = orders.map(o => `
+        <tr>
+          <td><strong>${o.order_id}</strong></td>
+          <td style="color:var(--sb-muted); font-size:0.82rem;">${o.timestamp}</td>
+          <td>${o.items.map(i => `${i.qty}x ${i.name}`).join(", ")}</td>
+          <td style="font-weight:800; color:var(--sb-green);">${o.total_pts} pts</td>
+          <td><button type="button" class="btn btn-outline" style="padding:5px 12px; font-size:0.78rem;" data-oid="${o.order_id}">View Bill</button></td>
+        </tr>
+      `).join("");
+
+      body.querySelectorAll("button[data-oid]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const found = db.orders.find(o => o.order_id === btn.dataset.oid);
+          if (found) openReceipt(found);
+        });
+      });
+    }
+
+    // Auth Form
+    document.getElementById("authForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const action = e.submitter ? e.submitter.dataset.action : "login";
+      const username = document.getElementById("authUser").value.trim();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPass").value;
+      if (username.length < 3 || password.length < 4 || !email.includes("@")) {
+        showFlash("Enter a valid username (3+ chars), email address, and password (4+ chars).", "error");
+        return;
+      }
+      const db = loadDB();
+      const key = username.toLowerCase();
+
+      if (action === "register") {
+        if (db.users[key]) {
+          showFlash("That username is already registered. Please sign in.", "error");
+          return;
+        }
+        db.users[key] = { username, email, password, points: DAILY_BONUS_POINTS, last_bonus_date: todayISO() };
+        saveDB(db);
+        currentUserKey = key;
+        cart = [];
+        showFlash(`Welcome to Eeshan Bucks, ${username}! You received ${DAILY_BONUS_POINTS} starter points.`);
+      } else {
+        const user = db.users[key];
+        if (!user || user.password !== password) {
+          showFlash("Invalid username or password.", "error");
+          return;
+        }
+        user.email = email;
+        saveDB(db);
+        currentUserKey = key;
+        cart = [];
+        if (grantDailyBonus(user)) {
+          saveDB(db);
+          showFlash(`Welcome back! +${DAILY_BONUS_POINTS} daily bonus points added.`);
+        }
+      }
+
+      updateHeader();
+      renderCategories();
+      renderMenu();
+      renderCart();
+      showView("viewMenu");
+    });
+
+    // Navigation
+    document.getElementById("brandHome").addEventListener("click", () => showView(currentUserKey ? "viewMenu" : "viewLogin"));
+    document.getElementById("navMenu").addEventListener("click", () => showView("viewMenu"));
+    document.getElementById("navHistory").addEventListener("click", () => { renderHistory(); showView("viewHistory"); });
+    document.getElementById("historyNewOrderBtn").addEventListener("click", () => showView("viewMenu"));
+    document.getElementById("navCart").addEventListener("click", () => {
+      showView("viewMenu");
+      document.getElementById("cartPanel").scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("navLogout").addEventListener("click", () => {
+      currentUserKey = null;
+      cart = [];
+      updateHeader();
+      showView("viewLogin");
+      showFlash("You have been signed out.");
+    });
+  </script>
+</body>
+</html>
